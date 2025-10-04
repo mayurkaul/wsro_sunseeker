@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SunSeeker Dashboard</title>
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&family=Inter&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(to bottom right, #fffbe6, #ffd699);
+      color: #333;
+    }
+    h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h1::before {
+      content: "🌞";
+      font-size: 1.5em;
+    }
+    .tagline {
+      font-style: italic;
+      color: #555;
+      margin-bottom: 20px;
+    }
+    .tabs button {
+      border: none;
+      padding: 10px 20px;
+      margin-right: 10px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .tabs .active {
+      background-color: orange;
+      color: white;
+    }
+    .status {
+      margin: 10px 0;
+      font-weight: bold;
+    }
+    .status span {
+      color: green;
+    }
+    .panel {
+      margin-top: 20px;
+      background: #fff8e1;
+      padding: 15px;
+      border-radius: 10px;
+    }
+    canvas {
+      background: white;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+    .debug {
+      margin-top: 20px;
+      background: #fff3cd;
+      padding: 15px;
+      border-radius: 10px;
+      font-family: monospace;
+    }
+    .tab {
+      display: none;
+    }
+    .tab.active {
+      display: block;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 8px;
+      border: 1px solid #ccc;
+    }
+    #darkToggle {
+      float: right;
+      cursor: pointer;
+      font-size: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>SunSeeker Dashboard <span id="darkToggle">☀️</span></h1>
+    <div class="tagline">Chasing light with soul</div>
+  </div>
+
+  <div class="tabs">
+    <button onclick="showTab('live')" id="liveBtn" class="active">Live</button>
+    <button onclick="showTab('history')" id="historyBtn">History</button>
+  </div>
+
+  <div class="status">🟢 Connection Status: <span id="connectionStatus">Disconnected</span></div>
+
+  <div id="liveTab" class="tab active">
+    <label><input type="checkbox" id="trainingToggle" /> ✅ Training Mode</label>
+    <div style="margin-top:10px;">
+      <button id="retrainButton">Retrain AI Model</button>
+    </div>
+
+    <div class="panel">
+      <h3>Confidence</h3>
+      <p>SunSeeker's confidence: <span id="confidenceValue">N/A</span></p>
+      <p>Last updated: <span id="lastUpdated">N/A</span></p>
+      <p>Mood: <span id="mood">🤔</span></p>
+    </div>
+
+    <canvas id="angleChart" width="600" height="200"></canvas>
+
+    <div class="debug">
+      <h3>Debug Info</h3>
+      <ul>
+        <li>Lux Left (relative): <span id="luxL"></span></li>
+        <li>Lux Right (relative): <span id="luxR"></span></li>
+        <li>Difference: <span id="diff"></span></li>
+        <li>Target Angle (45–170°): <span id="target"></span></li>
+        <li>Current Angle (45–170°): <span id="angle"></span></li>
+        <li>Gain: <span id="gain"></span></li>
+        <li>Baseline Left: <span id="baselineL"></span></li>
+        <li>Baseline Right: <span id="baselineR"></span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="historyTab" class="tab">
+    <h2>📜 Training History</h2>
+    <button onclick="downloadCSV()">📥 Download CSV</button>
+    <table id="historyTable">
+      <thead>
+        <tr>
+          <th>Time</th><th>LuxL</th><th>LuxR</th><th>Diff</th><th>Target</th><th>Actual</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const socket = io({ transports: ['websocket'] });
+    let trainingMode = false;
+
+    socket.on("connect", () => {
+      document.getElementById("connectionStatus").textContent = "Connected";
+      document.getElementById("connectionStatus").style.color = "green";
+    });
+
+    socket.on("disconnect", () => {
+      document.getElementById("connectionStatus").textContent = "Disconnected";
+      document.getElementById("connectionStatus").style.color = "red";
+    });
+
+    document.getElementById("trainingToggle").addEventListener("change", function() {
+      trainingMode = this.checked;
+      socket.emit("training_mode", { enabled: trainingMode });
+    });
+
+    document.getElementById("retrainButton").addEventListener("click", function() {
+      socket.emit("retrain_model");
+    });
+
+    const ctx = document.getElementById('angleChart').getContext('2d');
+    const angleChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: 'Predicted Angle',
+            data: [],
+            borderColor: 'blue',
+            backgroundColor: 'rgba(0,0,255,0.1)',
+            fill: true
+          },
+          {
+            label: 'Actual Angle',
+            data: [],
+            borderColor: 'red',
+            backgroundColor: 'rgba(255,0,0,0.1)',
+            fill: true
+          }
+        ]
+      },
+      options: {
+        animation: false,
+        scales: {
+          x: { display: false },
+          y: { min: 45, max: 170 }
+        }
+      }
+    });
+
+    socket.on('status', function(data) {
+      const timestamp = new Date().toLocaleTimeString();
+      document.getElementById('luxL').textContent = data.luxL?.toFixed(1) ?? 'N/A';
+      document.getElementById('luxR').textContent = data.luxR?.toFixed(1) ?? 'N/A';
+      document.getElementById('diff').textContent = data.diff?.toFixed(1) ?? 'N/A';
+      document.getElementById('target').textContent = data.target?.toFixed(1) ?? 'N/A';
+      document.getElementById('angle').textContent = data.angle?.toFixed(1) ?? 'N/A';
+      document.getElementById('gain').textContent = data.gain ?? 'N/A';
+      document.getElementById('baselineL').textContent = data.baselineL?.toFixed(1) ?? 'N/A';
+      document.getElementById('baselineR').textContent = data.baselineR?.toFixed(1) ?? 'N/A';
+      document.getElementById('mood').textContent = data.mood;
+      document.getElementById('confidenceValue').textContent = data.confidence?.toFixed(2) ?? 'N/A';
+      document.getElementById('lastUpdated').textContent = timestamp;
+
+      angleChart.data.labels.push(timestamp);
+      angleChart.data.datasets[0].data.push(data.target);
+      angleChart.data.datasets[1].data.push(data.angle);
+      angleChart.update();
+    });
+
+    function showTab(tab) {
+      document.getElementById("liveTab").classList.remove("active");
+      document.getElementById("historyTab").classList.remove("active");
+      document.getElementById(tab + "Tab").classList.add("active");
+      document.getElementById("liveBtn").classList.remove("active");
+      document.getElementById("historyBtn").classList.remove("active");
+      document.getElementById(tab + "Btn").classList.add("active");
+      if (tab === "history") loadHistory();
+    }
+
+    function loadHistory() {
+  fetch("/history_data")
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.querySelector("#historyTable tbody");
+      tbody.innerHTML = "";
+
+      if (!Array.isArray(data) || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6">No history available</td></tr>`;
+        return;
+      }
+
+      data.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.timestamp}</td>
+          <td>${parseFloat(row.luxL).toFixed(1)}</td>
+          <td>${parseFloat(row.luxR).toFixed(1)}</td>
+          <td>${parseFloat(row.diff).toFixed(1)}</td>
+          <td>${parseFloat(row.target).toFixed(1)}</td>
+          <td>${parseFloat(row.actual).toFixed(1)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    })
+    .catch(err => {
+      const tbody = document.querySelector("#historyTable tbody");
+      tbody.innerHTML = `<tr><td colspan="6">Error loading history: ${err}</td></tr>`;
+    });
+}
+
+
+    function downloadCSV() {
+      fetch("/history_data")
+        .then(res => res.json())
+        .then(data => {
+          let csv = "Time,LuxL,LuxR,Diff,Target,Actual\n";
+          data.forEach(row => {
+            csv += `${row.timestamp},${row.luxL},${row.luxR},${row.diff},${row.target},${row.actual}\n`;
+          });
+          const blob = new Blob([csv], { type: 'text/csv' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = "sunseeker_history.csv";
+          a.click();
+        });
+    }
+  </script>
+</body>
+</html>
