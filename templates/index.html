@@ -10,16 +10,24 @@
     body {
       font-family: 'Inter', sans-serif;
       margin: 0;
-      padding: 20px;
-      background: linear-gradient(to bottom right, #fffbe6, #ffd699);
-      color: #333;
+      padding: 0;
+      background: linear-gradient(120deg, #f8fafc 0%, #fceabb 100%);
+      color: #222;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 16px;
     }
     h1 {
       font-family: 'Poppins', sans-serif;
-      font-size: 2em;
+      font-size: 2.5em;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      margin-bottom: 0.2em;
+      letter-spacing: -1px;
     }
     h1::before {
       content: "🌞";
@@ -27,122 +35,289 @@
     }
     .tagline {
       font-style: italic;
-      color: #555;
-      margin-bottom: 20px;
+      color: #888;
+      margin-bottom: 28px;
+      font-size: 1.1em;
+    }
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
     }
     .tabs button {
       border: none;
-      padding: 10px 20px;
-      margin-right: 10px;
-      border-radius: 20px;
-      font-weight: bold;
+      padding: 12px 28px;
+      border-radius: 24px;
+      font-weight: 600;
+      font-size: 1em;
+      background: #f3f3f3;
+      color: #222;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
       cursor: pointer;
     }
+    .tabs button:hover {
+      background: #ffe0a3;
+      color: #d97706;
+      box-shadow: 0 4px 16px rgba(255,193,7,0.08);
+    }
     .tabs .active {
-      background-color: orange;
-      color: white;
+      background: linear-gradient(90deg, #ffb347 0%, #ffcc80 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(255,193,7,0.12);
     }
     .status {
-      margin: 10px 0;
-      font-weight: bold;
+      margin: 16px 0 8px 0;
+      font-weight: 600;
+      font-size: 1.1em;
+      padding: 8px 16px;
+      background: #fffbe6;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      display: inline-block;
     }
     .status span {
-      color: green;
+      color: #22c55e;
+      font-weight: bold;
     }
     .panel {
-      margin-top: 20px;
-      background: #fff8e1;
-      padding: 15px;
-      border-radius: 10px;
+      margin-top: 24px;
+      background: #fff;
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .panel h3 {
+      margin-top: 0;
+      font-size: 1.3em;
+      color: #d97706;
+    }
+    .chart-container {
+      margin-top: 32px;
+      margin-bottom: 24px;
+      background: linear-gradient(120deg, #fffbe6 0%, #ffe0a3 100%);
+      border-radius: 24px;
+      box-shadow: 0 6px 32px rgba(255,193,7,0.18), 0 2px 12px rgba(0,0,0,0.08);
+      padding: 32px 24px 24px 24px;
+      border: 2.5px solid #ffb347;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .chart-container h2 {
+      font-size: 2em;
+      color: #d97706;
+      margin-bottom: 18px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      letter-spacing: -1px;
+      text-align: center;
+    }
+    .mood-inline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 1.3em;
+      margin: 18px 0 0 0;
+      font-family: 'Poppins', sans-serif;
+      color: #d97706;
+      font-weight: 600;
+    }
+    .mood-inline .mood-emoji {
+      font-size: 2em;
+      margin-right: 8px;
+      transition: transform 0.2s;
+    }
+    .mood-inline .confidence {
+      font-size: 1em;
+      color: #222;
+      margin-left: 12px;
+      font-weight: 500;
+    }
+    .mood-inline .last-updated {
+      font-size: 0.95em;
+      color: #888;
+      margin-left: 12px;
     }
     canvas {
-      background: white;
-      border-radius: 10px;
-      margin-top: 20px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(255,193,7,0.10), 0 2px 12px rgba(0,0,0,0.05);
+      width: 100%;
+      max-width: 800px;
+      height: 320px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+      border: 2px solid #ffb347;
     }
     .debug {
-      margin-top: 20px;
-      background: #fff3cd;
-      padding: 15px;
-      border-radius: 10px;
-      font-family: monospace;
+      margin-top: 24px;
+      background: #fffbe6;
+      padding: 18px 24px;
+      border-radius: 16px;
+      font-family: 'JetBrains Mono', 'Fira Mono', monospace;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      font-size: 1em;
+    }
+    .debug h3 {
+      margin-top: 0;
+      color: #d97706;
+      font-size: 1.1em;
     }
     .tab {
       display: none;
     }
     .tab.active {
       display: block;
+      animation: fadeIn 0.3s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     table {
       width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 16px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
     }
     th, td {
-      padding: 8px;
-      border: 1px solid #ccc;
+      padding: 12px 10px;
+      border-bottom: 1px solid #f3f3f3;
+      text-align: center;
+      font-size: 1em;
+    }
+    th {
+      background: #ffecb3;
+      color: #d97706;
+      font-weight: 700;
+      font-size: 1.05em;
+    }
+    tr:last-child td {
+      border-bottom: none;
     }
     #darkToggle {
       float: right;
       cursor: pointer;
-      font-size: 1.2em;
+      font-size: 1.3em;
+      transition: color 0.2s;
+    }
+    #darkToggle:hover {
+      color: #d97706;
+    }
+    button, input[type="checkbox"] {
+      accent-color: #ffb347;
+    }
+    #retrainButton {
+      margin-top: 8px;
+      background: linear-gradient(90deg, #ffb347 0%, #ffcc80 100%);
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      padding: 12px 28px;
+      font-weight: 600;
+      font-size: 1em;
+      box-shadow: 0 2px 8px rgba(255,193,7,0.10);
+      transition: background 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    #retrainButton:hover {
+      background: linear-gradient(90deg, #ff9800 0%, #ffb347 100%);
+      box-shadow: 0 4px 16px rgba(255,193,7,0.18);
+    }
+    @media (max-width: 700px) {
+      .container {
+        padding: 12px 2vw;
+      }
+      h1 {
+        font-size: 1.5em;
+      }
+      .panel, .debug {
+        padding: 12px 8px;
+      }
+      canvas {
+        max-width: 100vw;
+        height: 160px;
+      }
+      table {
+        font-size: 0.95em;
+      }
     }
   </style>
 </head>
 <body>
-  <div>
-    <h1>SunSeeker Dashboard <span id="darkToggle">☀️</span></h1>
-    <div class="tagline">Chasing light with soul</div>
-  </div>
-
-  <div class="tabs">
-    <button onclick="showTab('live')" id="liveBtn" class="active">Live</button>
-    <button onclick="showTab('history')" id="historyBtn">History</button>
-  </div>
-
-  <div class="status">🟢 Connection Status: <span id="connectionStatus">Disconnected</span></div>
-
-  <div id="liveTab" class="tab active">
-    <label><input type="checkbox" id="trainingToggle" /> ✅ Training Mode</label>
-    <div style="margin-top:10px;">
-      <button id="retrainButton">Retrain AI Model</button>
+  <div class="container">
+    <div>
+      <h1>SunSeeker Dashboard <span id="dashboardMood">🌞</span><span id="darkToggle">☀️</span></h1>
+      <div class="tagline">Chasing light with soul</div>
+      <div class="mood-inline" id="moodInline">
+        <span class="mood-emoji" id="moodEmoji">🤔</span>
+        <span id="moodText">Balanced</span>
+        <span class="confidence">Confidence: <span id="confidenceValue">N/A</span></span>
+        <span class="last-updated">Last updated: <span id="lastUpdated">N/A</span></span>
+      </div>
     </div>
 
-    <div class="panel">
-      <h3>Confidence</h3>
-      <p>SunSeeker's confidence: <span id="confidenceValue">N/A</span></p>
-      <p>Last updated: <span id="lastUpdated">N/A</span></p>
-      <p>Mood: <span id="mood">🤔</span></p>
+    <div class="tabs">
+      <button onclick="showTab('live')" id="liveBtn" class="active">Live</button>
+      <button onclick="showTab('history')" id="historyBtn">History</button>
     </div>
 
-    <canvas id="angleChart" width="600" height="200"></canvas>
+    <div class="status">🟢 Connection Status: <span id="connectionStatus">Disconnected</span></div>
 
-    <div class="debug">
-      <h3>Debug Info</h3>
-      <ul>
-        <li>Lux Left (relative): <span id="luxL"></span></li>
-        <li>Lux Right (relative): <span id="luxR"></span></li>
-        <li>Difference: <span id="diff"></span></li>
-        <li>Target Angle (45–170°): <span id="target"></span></li>
-        <li>Current Angle (45–170°): <span id="angle"></span></li>
-        <li>Gain: <span id="gain"></span></li>
-        <li>Baseline Left: <span id="baselineL"></span></li>
-        <li>Baseline Right: <span id="baselineR"></span></li>
-      </ul>
+    <div id="liveTab" class="tab active">
+      <div class="chart-container">
+        <h2>SunSeeker Angle Chart</h2>
+        <canvas id="angleChart" width="800" height="320"></canvas>
+      </div>
+      <label style="font-weight:600; font-size:1.05em;"><input type="checkbox" id="trainingToggle" /> ✅ Training Mode</label>
+      <div style="margin-top:10px;">
+        <button id="retrainButton">Retrain AI Model</button>
+      </div>
+
+      <div class="panel" style="opacity:0.92; box-shadow:none; background:#fffbe6;">
+        <h3>Details</h3>
+        <p>SunSeeker's confidence: <span id="confidenceValuePanel">N/A</span></p>
+        <p>Last updated: <span id="lastUpdatedPanel">N/A</span></p>
+        <p>Mood: <span id="moodPanel">🤔</span></p>
+      </div>
+
+      <div class="debug" style="opacity:0.88;">
+        <h3>Debug Info</h3>
+        <ul>
+          <li>Lux Left (relative): <span id="luxL"></span></li>
+          <li>Lux Right (relative): <span id="luxR"></span></li>
+          <li>Difference: <span id="diff"></span></li>
+          <li>Target Angle (45–170°): <span id="target"></span></li>
+          <li>Current Angle (45–170°): <span id="angle"></span></li>
+          <li>Gain: <span id="gain"></span></li>
+          <li>Baseline Left: <span id="baselineL"></span></li>
+          <li>Baseline Right: <span id="baselineR"></span></li>
+        </ul>
+      </div>
     </div>
-  </div>
 
-  <div id="historyTab" class="tab">
-    <h2>📜 Training History</h2>
-    <button onclick="downloadCSV()">📥 Download CSV</button>
-    <table id="historyTable">
-      <thead>
-        <tr>
-          <th>Time</th><th>LuxL</th><th>LuxR</th><th>Diff</th><th>Target</th><th>Actual</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
+    <div id="historyTab" class="tab">
+      <h2 style="color:#d97706; margin-top:0;">📜 Training History</h2>
+      <button onclick="downloadCSV()" style="margin-bottom:12px;">📥 Download CSV</button>
+      <table id="historyTable">
+        <thead>
+          <tr>
+            <th>Time</th><th>LuxL</th><th>LuxR</th><th>Diff</th><th>Target</th><th>Actual</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </div>
 
   <script>
@@ -199,6 +374,21 @@
       }
     });
 
+    // Mood emoji mapping
+    const moodEmojiMap = {
+      'Balanced': '😊',
+      'Confident': '😎',
+      'Happy': '😃',
+      'Sad': '😢',
+      'Thinking': '🤔',
+      'Alert': '😮',
+      'Sleepy': '😴',
+      'Angry': '😠',
+      'Neutral': '🌞',
+      // fallback
+      'default': '🌞'
+    };
+
     socket.on('status', function(data) {
       const timestamp = new Date().toLocaleTimeString();
       document.getElementById('luxL').textContent = data.luxL?.toFixed(1) ?? 'N/A';
@@ -209,9 +399,20 @@
       document.getElementById('gain').textContent = data.gain ?? 'N/A';
       document.getElementById('baselineL').textContent = data.baselineL?.toFixed(1) ?? 'N/A';
       document.getElementById('baselineR').textContent = data.baselineR?.toFixed(1) ?? 'N/A';
-      document.getElementById('mood').textContent = data.mood;
+
+      // Mood and confidence inline
+      let moodText = data.mood || 'Balanced';
+      let moodEmoji = moodEmojiMap[moodText] || moodEmojiMap['default'];
+      document.getElementById('moodEmoji').textContent = moodEmoji;
+      document.getElementById('moodText').textContent = moodText;
       document.getElementById('confidenceValue').textContent = data.confidence?.toFixed(2) ?? 'N/A';
       document.getElementById('lastUpdated').textContent = timestamp;
+      document.getElementById('dashboardMood').textContent = moodEmoji;
+
+      // Also update details panel for completeness
+      document.getElementById('moodPanel').textContent = moodText;
+      document.getElementById('confidenceValuePanel').textContent = data.confidence?.toFixed(2) ?? 'N/A';
+      document.getElementById('lastUpdatedPanel').textContent = timestamp;
 
       angleChart.data.labels.push(timestamp);
       angleChart.data.datasets[0].data.push(data.target);

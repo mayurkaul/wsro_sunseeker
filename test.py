@@ -20,6 +20,7 @@ def loop_example():
     for i in range(11):
         print(f"Loop iteration: {i*2}")
 
+
         
 loop_example()
 # print(switch_example(10))
